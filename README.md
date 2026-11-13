@@ -18,7 +18,7 @@ Sanity Studio ──publicar──▶ webhook ──▶ GitHub Actions ──▶
 Requiere Node >= 22.12.
 
 ```bash
-cp .env.example .env   # o crea .env a mano (ver "Variables de entorno")
+# crea un .env con SANITY_PROJECT_ID=0894bimb (ver "Variables de entorno")
 npm install
 npm run dev            # http://localhost:4321
 npm run build          # genera dist/
