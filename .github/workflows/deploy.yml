@@ -49,3 +49,25 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Avisa si la web no se ha podido publicar (p. ej. tras publicar en Sanity)
+  notify-failure:
+    needs: [build, deploy]
+    if: ${{ always() && (needs.build.result == 'failure' || needs.deploy.result == 'failure') }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Abrir issue si no hay uno abierto
+        run: |
+          TITLE="Fallo al publicar la web"
+          OPEN=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$TITLE\" in:title" --json number --jq 'length')
+          if [ "$OPEN" = "0" ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" \
+              --body "El despliegue ha fallado: $RUN_URL. Los cambios publicados no se ven en la web hasta que se corrija y se vuelva a lanzar."
+          else
+            echo "Ya hay un issue abierto; no se duplica."
+          fi

@@ -1,5 +1,5 @@
 import {defineField, defineType} from 'sanity'
-import {number, order, richText, string, text, url, image, file} from './helpers'
+import {imageSizeWarning, number, order, requiredNumber, richText, string, text, url, image, file} from './helpers'
 
 export const artwork = defineType({
   name: 'artwork',
@@ -7,7 +7,7 @@ export const artwork = defineType({
   type: 'document',
   orderings: [{title: 'Orden', name: 'order', by: [{field: 'order', direction: 'asc'}]}],
   fields: [
-    defineField({...image('image', 'Imagen'), validation: (rule) => rule.required()}),
+    defineField({...image('image', 'Imagen'), validation: (rule) => [rule.required(), imageSizeWarning(rule)]}),
     defineField({...text('alt', 'Texto alternativo', 2), validation: (rule) => rule.required()}),
     defineField({
       name: 'projects',
@@ -76,11 +76,11 @@ export const reel = defineType({
           type: 'object',
           name: 'clip',
           fields: [
-            file('video', 'Vídeo', 'video/mp4'),
-            defineField({name: 'poster', title: 'Póster', type: 'reference', to: [{type: 'artwork'}]}),
-            number('width', 'Ancho del vídeo (px)', 'Ej. 1280 (horizontal) o 640 (vertical)'),
-            number('height', 'Alto del vídeo (px)', 'Ej. 720 (horizontal) o 1138 (vertical)'),
-            number('seconds', 'Duración (segundos)', 'Define cuánto scroll ocupa el vídeo'),
+            defineField({...file('video', 'Vídeo', 'video/mp4'), validation: (rule) => rule.required()}),
+            defineField({name: 'poster', title: 'Póster', type: 'reference', to: [{type: 'artwork'}], validation: (rule) => rule.required()}),
+            requiredNumber('width', 'Ancho del vídeo (px)', 'Obligatorio. Ej. 1280 (horizontal) o 640 (vertical)', 100, 4096),
+            requiredNumber('height', 'Alto del vídeo (px)', 'Obligatorio. Ej. 720 (horizontal) o 1138 (vertical)', 100, 4096),
+            requiredNumber('seconds', 'Duración (segundos)', 'Obligatorio. Define cuánto scroll ocupa el vídeo. Entre 1 y 120', 1, 120),
             string('caption', 'Pie'),
             text('alt', 'Texto alternativo', 2),
           ],
