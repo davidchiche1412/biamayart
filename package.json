@@ -20,7 +20,7 @@
     "@portabletext/to-html": "^6.0.0",
     "@portabletext/toolkit": "^6.0.0",
     "@sanity/client": "^8.11.0",
-    "astro": "^7.3.8"
+    "astro": "^7.5.3"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
